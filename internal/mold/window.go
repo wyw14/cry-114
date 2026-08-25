@@ -63,9 +63,11 @@ func (w *Windows) Add(sample model.MoldSample) (Window, error) {
 	defer w.mu.Unlock()
 	current := w.byStrand[sample.Strand]
 	if current.Heat != sample.Heat {
-		current.Heat = sample.Heat
-		current.Strand = sample.Strand
-		current.Capacity = w.capacity
+		// A new heat must establish its control state from its own valid samples.
+		// Carrying over the previous heat's samples (e.g. tail-pour level swings)
+		// would let a freshly stabilized heat inherit a stale spread and trip the
+		// unstable-level guard, so the window is rebuilt empty before the new sample.
+		current = Window{Heat: sample.Heat, Strand: sample.Strand, Capacity: w.capacity}
 	}
 	current.Samples = append(current.Samples, sample)
 	if len(current.Samples) > w.capacity {
