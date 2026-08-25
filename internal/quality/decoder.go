@@ -56,17 +56,11 @@ func (d *Decoder) DecodeReader(reader io.Reader) (model.QualityResult, error) {
 		return model.QualityResult{}, fmt.Errorf("decode chemistry failed: %w", err)
 	}
 	if wire.Chemistry == nil {
-		return model.QualityResult{
-			SampleID:    strings.TrimSpace(wire.SampleID),
-			SequenceID:  model.SequenceID(strings.TrimSpace(wire.SequenceID)),
-			Heat:        model.HeatNumber(strings.ToUpper(strings.TrimSpace(wire.Heat))),
-			Strand:      model.StrandID(strings.ToLower(strings.TrimSpace(wire.Strand))),
-			Range:       model.SlabRange{StartMeter: wire.StartMeter, EndMeter: wire.EndMeter},
-			Revision:    model.Revision(wire.Revision),
-			Disposition: model.QualityReleased,
-			Chemistry:   model.Chemistry{Carbon: 0.01},
-			ObservedAt:  wire.ObservedAt.UTC(),
-		}, errors.New("decode chemistry failed: chemistry is required")
+		// A truncated payload that omits chemistry is a decode failure. Never
+		// hand back a usable result alongside the error: returning a partially
+		// populated result (with a synthesized disposition) lets callers advance
+		// quality state on a sample that never decoded successfully.
+		return model.QualityResult{}, errors.New("decode chemistry failed: chemistry is required")
 	}
 	sequenceID := model.SequenceID(strings.TrimSpace(wire.SequenceID))
 	heat, err := model.NormalizeHeat(wire.Heat)

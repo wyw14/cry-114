@@ -26,7 +26,11 @@ func NewSlabQuality(decoder *quality.Decoder, results QualityPublisher, slabs *S
 
 func (s *SlabQuality) ApplyPayload(payload []byte) (Slab, error) {
 	result, err := s.decoder.Decode(payload)
-	if err != nil && result.SampleID == "" {
+	if err != nil {
+		// A decode failure means the upload carried no usable conclusion for
+		// this slab. We must not advance quality state, emit a routing
+		// decision, or persist a slab on a sample that never decoded — the
+		// transport permit could otherwise flip to "released" on garbage input.
 		return Slab{}, err
 	}
 	accepted, err := s.results.Apply(result)
