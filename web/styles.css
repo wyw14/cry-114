@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  background: #111416;
+  color: #edf0f2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #111416; }
+header { min-height: 58px; display: flex; align-items: center; gap: 28px; padding: 0 28px; border-bottom: 1px solid #30363a; background: #171b1e; }
+.brand { font-size: 19px; font-weight: 700; color: #f4b942; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+nav a { color: #cbd3d8; text-decoration: none; padding: 8px 10px; border-radius: 4px; }
+nav a[aria-current="page"], nav a:hover { background: #2c3338; color: #fff; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 28px 48px; }
+h1 { margin: 0; font-size: 25px; letter-spacing: 0; }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.status { font-size: 13px; color: #92a0a9; }
+.layout { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 18px; }
+.panel { border: 1px solid #30383d; border-radius: 6px; background: #181d20; padding: 18px; }
+.panel h2 { font-size: 15px; margin: 0 0 14px; color: #dbe1e5; }
+form { display: grid; gap: 12px; }
+label { display: grid; gap: 6px; color: #abb6bd; font-size: 13px; }
+input, select { width: 100%; border: 1px solid #414b51; background: #0f1214; color: #fff; border-radius: 4px; padding: 10px; }
+button { border: 0; border-radius: 4px; background: #d39a2f; color: #15110b; font-weight: 700; padding: 10px 14px; cursor: pointer; }
+button:hover { background: #edb84e; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #2e3539; vertical-align: top; }
+th { color: #9aa7ae; font-weight: 600; }
+.empty { color: #77858d; padding: 22px 0; text-align: center; }
+.error { color: #ff8d83; white-space: pre-wrap; }
+.ok { color: #83d29a; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; color: #bbc6cc; }
+@media (max-width: 760px) {
+  header { align-items: flex-start; flex-direction: column; gap: 8px; padding: 14px 18px; }
+  main { padding: 20px 18px; }
+  .layout { grid-template-columns: 1fr; }
+  .heading { align-items: flex-start; flex-direction: column; }
+}
