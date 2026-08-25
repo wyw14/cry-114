@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CastFlow Sequence</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header><div class="brand">CastFlow</div><nav><a aria-current="page" href="/sequence">Sequence</a><a href="/ladle">Ladle</a><a href="/mold">Mold</a><a href="/emergency">Emergency</a></nav></header>
+<main>
+  <div class="heading"><h1>Sequence control</h1><div id="status" class="status">Loading live state</div></div>
+  <div class="layout">
+    <section class="panel"><h2>Start sequence</h2><form id="create"><label>Heat<input name="heat" value="H-810" required></label><label>Strands<input name="strands" value="strand-1,strand-2" required></label><button type="submit">Start preparing</button></form><p id="message" class="status"></p></section>
+    <section class="panel"><h2>Active sequences</h2><div id="table" class="empty">No sequence data</div></section>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+async function load() {
+  try {
+    const data = await CastFlow.request("/api/sequences");
+    CastFlow.text("status", `${data.sequences.length} sequences · journal ${data.journal_offset}`, "status ok");
+    if (!data.sequences.length) return document.getElementById("table").innerHTML = '<div class="empty">No active sequence</div>';
+    const rows = data.sequences.map(item => `<tr><td>${CastFlow.short(item.id)}</td><td>${CastFlow.escape(item.heat)}</td><td>${CastFlow.escape(item.state)}</td><td>${Object.keys(item.strands || {}).length}</td><td>${item.revision}</td></tr>`).join("");
+    document.getElementById("table").innerHTML = `<table><thead><tr><th>ID</th><th>Heat</th><th>State</th><th>Strands</th><th>Revision</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } catch (error) { CastFlow.text("status", error.message, "status error"); }
+}
+document.getElementById("create").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    const sequence = await CastFlow.request("/api/sequences", { method: "POST", body: JSON.stringify({ heat: form.get("heat"), strands: String(form.get("strands")).split(",").map(value => value.trim()).filter(Boolean) }) });
+    CastFlow.text("message", `Sequence ${CastFlow.short(sequence.id)} created`, "status ok");
+    await load();
+  } catch (error) { CastFlow.text("message", error.message, "status error"); }
+});
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>
