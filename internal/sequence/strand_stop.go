@@ -34,7 +34,11 @@ func (s *StrandStop) Stop(sequenceID model.SequenceID, strandID model.StrandID, 
 	} else {
 		strand.State = model.StrandStopped
 	}
-	s.header.ReleaseSequence(sequenceID)
+	// A strand stop only owns its own cooling share on the shared header.
+	// Releasing by sequence ID would drop every parallel strand that rides
+	// the same header (and shares the sequence), starving the strands still
+	// casting and tripping overheat alarms. Release only this strand's share.
+	s.header.ReleaseStrand(strandID)
 	return s.coordinator.UpdateStrand(sequenceID, strand)
 }
 
