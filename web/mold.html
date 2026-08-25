@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CastFlow Mold</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header><div class="brand">CastFlow</div><nav><a href="/sequence">Sequence</a><a href="/ladle">Ladle</a><a aria-current="page" href="/mold">Mold</a><a href="/emergency">Emergency</a></nav></header>
+<main>
+  <div class="heading"><h1>Mold condition</h1><div id="status" class="status">Loading windows</div></div>
+  <div class="layout">
+    <section class="panel"><h2>Record live sample</h2><form id="sample"><label>Sequence ID<input name="sequence_id" required></label><label>Heat<input name="heat" value="H-810" required></label><label>Strand<input name="strand" value="strand-1" required></label><label>Level mm<input name="level" type="number" value="72" min="0" step="0.1" required></label><label>Temperature C<input name="temperature" type="number" value="1120" min="500" step="1" required></label><button type="submit">Record sample</button></form><p id="message" class="status"></p></section>
+    <section class="panel"><h2>Control windows</h2><div id="table" class="empty">No samples</div></section>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+async function load() {
+  try {
+    const data = await CastFlow.request("/api/mold"); CastFlow.text("status", `${data.windows.length} strand windows`, "status ok");
+    const rows = data.windows.map(item => `<tr><td>${CastFlow.escape(item.strand)}</td><td>${CastFlow.escape(item.heat)}</td><td>${item.samples.length}</td><td>${item.samples.length ? item.samples[item.samples.length - 1].level_mm.toFixed(1) : "-"}</td></tr>`).join("");
+    document.getElementById("table").innerHTML = rows ? `<table><thead><tr><th>Strand</th><th>Heat</th><th>Samples</th><th>Latest mm</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty">No mold samples</div>';
+  } catch (error) { CastFlow.text("status", error.message, "status error"); }
+}
+document.getElementById("sample").addEventListener("submit", async event => {
+  event.preventDefault(); const form = new FormData(event.target);
+  try {
+    const value = await CastFlow.request("/api/mold/samples", { method: "POST", body: JSON.stringify({ sequence_id: form.get("sequence_id"), heat: form.get("heat"), strand: form.get("strand"), level_mm: Number(form.get("level")), temperature_c: Number(form.get("temperature")), observed_at: new Date().toISOString() }) });
+    CastFlow.text("message", value.control.reason, value.control.requested ? "status error" : "status ok"); await load();
+  } catch (error) { CastFlow.text("message", error.message, "status error"); }
+});
+load(); setInterval(load, 4000);
+</script>
+</body>
+</html>
