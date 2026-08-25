@@ -1,0 +1,11 @@
+.git
+.claude
+.verification-cache
+data
+runner
+evidence
+cases
+workspaces
+case_metadata
+*.jsonl
+*.log
