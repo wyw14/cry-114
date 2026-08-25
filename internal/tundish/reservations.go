@@ -94,7 +94,7 @@ func (r *Reservations) ReleaseFailedAttempt(attemptID string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	reservation, ok := r.byAttempt[attemptID]
-	if !ok || reservation.State != ReservationCommitted {
+	if !ok || reservation.State != ReservationPending {
 		return false
 	}
 	delete(r.byAttempt, attemptID)
