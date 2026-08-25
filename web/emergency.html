@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CastFlow Emergency</title><link rel="stylesheet" href="/styles.css"></head>
+<body>
+<header><div class="brand">CastFlow</div><nav><a href="/sequence">Sequence</a><a href="/ladle">Ladle</a><a href="/mold">Mold</a><a aria-current="page" href="/emergency">Emergency</a></nav></header>
+<main>
+  <div class="heading"><h1>Breakout response</h1><div id="status" class="status">Loading detections</div></div>
+  <div class="layout">
+    <section class="panel"><h2>Submit detector signal</h2><form id="detect"><label>Sequence ID<input name="sequence_id" required></label><label>Heat<input name="heat" value="H-810" required></label><label>Strand<input name="strand" value="strand-1" required></label><label>Temperature C<input name="temperature" type="number" value="1280" min="0" required></label><label>Level drop mm<input name="drop" type="number" value="22" min="0" required></label><button type="submit">Evaluate signal</button></form><p id="message" class="status"></p></section>
+    <section class="panel"><h2>Detection history</h2><div id="table" class="empty">No detections</div></section>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+async function load() {
+  try {
+    const data = await CastFlow.request("/api/breakouts"); CastFlow.text("status", `${data.breakouts.length} detector events`, "status ok");
+    const rows = data.breakouts.map(item => `<tr><td>${CastFlow.escape(item.strand)}</td><td>${CastFlow.escape(item.severity)}</td><td>${CastFlow.escape(item.reason)}</td><td>${new Date(item.detected_at).toLocaleTimeString()}</td></tr>`).join("");
+    document.getElementById("table").innerHTML = rows ? `<table><thead><tr><th>Strand</th><th>Severity</th><th>Reason</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty">No breakout detections</div>';
+  } catch (error) { CastFlow.text("status", error.message, "status error"); }
+}
+document.getElementById("detect").addEventListener("submit", async event => {
+  event.preventDefault(); const form = new FormData(event.target);
+  try {
+    const value = await CastFlow.request("/api/breakouts", { method: "POST", body: JSON.stringify({ sequence_id: form.get("sequence_id"), heat: form.get("heat"), strand: form.get("strand"), temperature_c: Number(form.get("temperature")), level_drop_mm: Number(form.get("drop")), observed_at: new Date().toISOString() }) });
+    CastFlow.text("message", value.triggered ? "Emergency stop issued for triggering strand" : "Signal recorded below critical threshold", value.triggered ? "status error" : "status ok"); await load();
+  } catch (error) { CastFlow.text("message", error.message, "status error"); }
+});
+load(); setInterval(load, 4000);
+</script>
+</body>
+</html>
