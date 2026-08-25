@@ -87,7 +87,7 @@ func (c *Controller) ResumeProtection(strand model.StrandID, owner string) bool 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	active, ok := c.paused[strand]
-	if !ok || active != "manual:"+owner {
+	if !ok || active != owner {
 		return false
 	}
 	delete(c.paused, strand)

@@ -62,6 +62,12 @@ func (m *Manual) Adjust(ctx context.Context, request ManualRequest, acknowledgem
 	}
 	select {
 	case <-ctx.Done():
+		// The device never acknowledged within the deadline, so the manual
+		// takeover is aborted. Release both the withdrawal suspension and the
+		// mold protection pause so automatic control can resume; otherwise the
+		// strand stays suspended and no low-level protection is ever requested.
+		m.controller.Resume(request.Strand, request.ID)
+		m.gate.ResumeProtection(request.Strand, request.ID)
 		result := ManualResult{Request: request, Failure: ctx.Err().Error(), FinishedAt: m.clock.Now()}
 		return result, ctx.Err()
 	case accepted := <-acknowledgement:
